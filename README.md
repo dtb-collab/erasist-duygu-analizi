@@ -13,7 +13,7 @@
 - `Pişmanlık`
 - `Nötr`
 
-## Kurulum (Arkadaşının Bilgisayarında)
+## Kurulum 
 
 1. Depoyu klonla (Git LFS ile eğitilmiş model de otomatik iner):
    ```bash
