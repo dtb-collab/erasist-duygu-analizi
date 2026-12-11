@@ -1,0 +1,122 @@
+{
+  "pipeline_stats": {
+    "atasoglu_raw_rows": 94397,
+    "atasoglu_excluded_calm_rows": 8084,
+    "nihalenc_raw_rows": 42757,
+    "nihalenc_invalid_onehot_rows": 0,
+    "combined_after_label_filter": 129070,
+    "dropped_invalid_or_empty_texts": 0,
+    "dropped_control_probe_matches": 0,
+    "dropped_conflicting_label_duplicates": 0,
+    "dropped_exact_duplicates": 9149,
+    "total_clean_unique_rows": 119921,
+    "near_duplicate_clusters": 116756,
+    "clustered_near_duplicates_count": 3165
+  },
+  "splits": {
+    "train": 95941,
+    "val": 11990,
+    "test": 11990
+  },
+  "class_distribution": {
+    "total": {
+      "Mutluluk": 18034,
+      "Üzüntü": 15864,
+      "Öfke": 18094,
+      "Korku": 16773,
+      "Tiksinme": 14092,
+      "Şaşkınlık": 15646,
+      "Minnet": 5918,
+      "Pişmanlık": 4547,
+      "Nötr": 10953
+    },
+    "train": {
+      "Mutluluk": 14428,
+      "Üzüntü": 12691,
+      "Öfke": 14478,
+      "Korku": 13418,
+      "Tiksinme": 11275,
+      "Şaşkınlık": 12515,
+      "Minnet": 4735,
+      "Pişmanlık": 3638,
+      "Nötr": 8763
+    },
+    "val": {
+      "Mutluluk": 1805,
+      "Üzüntü": 1587,
+      "Öfke": 1808,
+      "Korku": 1678,
+      "Tiksinme": 1409,
+      "Şaşkınlık": 1563,
+      "Minnet": 591,
+      "Pişmanlık": 454,
+      "Nötr": 1095
+    },
+    "test": {
+      "Mutluluk": 1801,
+      "Üzüntü": 1586,
+      "Öfke": 1808,
+      "Korku": 1677,
+      "Tiksinme": 1408,
+      "Şaşkınlık": 1568,
+      "Minnet": 592,
+      "Pişmanlık": 455,
+      "Nötr": 1095
+    }
+  },
+  "source_by_label": {
+    "Korku": {
+      "atasoglu/turkish-emotional-speech-100h": 10736,
+      "nihalenc/turkish-8class-emotion-dataset": 6037
+    },
+    "Minnet": {
+      "atasoglu/turkish-emotional-speech-100h": 0,
+      "nihalenc/turkish-8class-emotion-dataset": 5918
+    },
+    "Mutluluk": {
+      "atasoglu/turkish-emotional-speech-100h": 12822,
+      "nihalenc/turkish-8class-emotion-dataset": 5212
+    },
+    "Nötr": {
+      "atasoglu/turkish-emotional-speech-100h": 10953,
+      "nihalenc/turkish-8class-emotion-dataset": 0
+    },
+    "Pişmanlık": {
+      "atasoglu/turkish-emotional-speech-100h": 0,
+      "nihalenc/turkish-8class-emotion-dataset": 4547
+    },
+    "Tiksinme": {
+      "atasoglu/turkish-emotional-speech-100h": 9321,
+      "nihalenc/turkish-8class-emotion-dataset": 4771
+    },
+    "Öfke": {
+      "atasoglu/turkish-emotional-speech-100h": 11890,
+      "nihalenc/turkish-8class-emotion-dataset": 6204
+    },
+    "Üzüntü": {
+      "atasoglu/turkish-emotional-speech-100h": 10698,
+      "nihalenc/turkish-8class-emotion-dataset": 5166
+    },
+    "Şaşkınlık": {
+      "atasoglu/turkish-emotional-speech-100h": 10746,
+      "nihalenc/turkish-8class-emotion-dataset": 4900
+    }
+  },
+  "class_weights_smoothed": {
+    "Mutluluk": 0.6902,
+    "Üzüntü": 0.7599,
+    "Öfke": 0.6884,
+    "Korku": 0.7288,
+    "Tiksinme": 0.8304,
+    "Şaşkınlık": 0.7679,
+    "Minnet": 1.5917,
+    "Pişmanlık": 1.9396,
+    "Nötr": 1.0032
+  },
+  "leakage_checks": {
+    "train_val_group_overlap": 0,
+    "train_test_group_overlap": 0,
+    "val_test_group_overlap": 0,
+    "control_probes_overlap": 0
+  }
+}

@@ -1,0 +1,65 @@
+=== ERAsist BAĞIMSIZ TEST SONUÇLARI ===
+Test örnek sayısı : 11,990
+Accuracy          : 0.9229
+Macro-F1          : 0.9257
+Weighted-F1       : 0.9227
+Macro Precision   : 0.9236
+Macro Recall      : 0.9282
+Düşük güven oranı : 236/11990 (1.97%)
+
+=== SINIF BAZINDA METRİKLER ===
+              precision    recall  f1-score   support
+
+    Mutluluk     0.9305    0.9439    0.9372      1801
+      Üzüntü     0.8855    0.8632    0.8742      1586
+        Öfke     0.8950    0.8673    0.8809      1808
+       Korku     0.9434    0.9642    0.9537      1677
+    Tiksinme     0.9587    0.9574    0.9581      1408
+   Şaşkınlık     0.9091    0.9062    0.9077      1568
+      Minnet     0.9637    0.9409    0.9521       592
+   Pişmanlık     0.8796    0.9473    0.9122       455
+        Nötr     0.9470    0.9635    0.9552      1095
+
+    accuracy                         0.9229     11990
+   macro avg     0.9236    0.9282    0.9257     11990
+weighted avg     0.9227    0.9229    0.9227     11990
+
+=== KARIŞIKLIK MATRİSİ (Satır=Gerçek, Sütun=Tahmin) ===
+           Mutluluk  Üzüntü  Öfke  Korku  Tiksinme  Şaşkınlık  Minnet  Pişmanlık  Nötr
+Mutluluk       1700      13    23      5         2         27      12          6    13
+Üzüntü           20    1369    77     39         9         23       2         37    10
+Öfke             26      75  1568     20        31         73       3          5     7
+Korku             5      29     7   1617         3          2       0          7     7
+Tiksinme          1       9    26      7      1348         10       1          0     6
+Şaşkınlık        34      24    44     16         9       1421       1          3    16
+Minnet           30       2     2      0         0          1     557          0     0
+Pişmanlık         0      16     2      2         1          1       2        431     0
+Nötr             11       9     3      8         3          5       0          1  1055
+
+=== KAYNAK BAZINDA TEST KIRILIMI ===
+{
+  "atasoglu/turkish-emotional-speech-100h": {
+    "count": 7612,
+    "accuracy": 0.9539,
+    "macro_f1_present_classes": 0.9545
+  },
+  "nihalenc/turkish-8class-emotion-dataset": {
+    "count": 4378,
+    "accuracy": 0.8691,
+    "macro_f1_present_classes": 0.8707
+  }
+}
+
+=== KONTROL CÜMLELERİ TESTİ (Eğitim verisinde YOK) ===
+- "Bugün kendimi çok mutlu hissediyorum." -> Mutluluk (güven=93.96%, düşük_güven=False) | İlk 3: [Mutluluk:93.96%, Minnet:1.51%, Pişmanlık:1.46%]
+- "Her şey üst üste geliyor, çok üzgünüm." -> Üzüntü (güven=43.05%, düşük_güven=True) | İlk 3: [Üzüntü:43.05%, Korku:34.66%, Pişmanlık:15.82%]
+- "Bu yapılanlar beni gerçekten sinirlendiriyor." -> Öfke (güven=93.75%, düşük_güven=False) | İlk 3: [Öfke:93.75%, Pişmanlık:1.38%, Minnet:1.20%]
+- "Yarın sınava gireceğim için korkuyorum." -> Korku (güven=94.09%, düşük_güven=False) | İlk 3: [Korku:94.09%, Pişmanlık:1.42%, Minnet:1.14%]
+- "Yanımda olduğun için sana minnettarım." -> Minnet (güven=97.97%, düşük_güven=False) | İlk 3: [Minnet:97.97%, Pişmanlık:0.57%, Şaşkınlık:0.23%]
+- "Bunu yaptığım için çok pişmanım." -> Pişmanlık (güven=98.30%, düşük_güven=False) | İlk 3: [Pişmanlık:98.30%, Minnet:0.35%, Nötr:0.29%]
+- "Bu haberi hiç beklemiyordum." -> Şaşkınlık (güven=93.82%, düşük_güven=False) | İlk 3: [Şaşkınlık:93.82%, Pişmanlık:1.48%, Minnet:1.29%]
+- "Bu durumdan gerçekten tiksiniyorum." -> Tiksinme (güven=95.15%, düşük_güven=False) | İlk 3: [Tiksinme:95.15%, Pişmanlık:1.10%, Minnet:0.91%]
+
+=== EK KONTROLLER ===
+- Uzun metin testi (3044 karakter, 2 parça): Mutluluk (94.38%)
+- Nötr cümle testi ("Toplantı yarın saat 14:00'te üçüncü katta yapılacak."): Nötr (95.58%)

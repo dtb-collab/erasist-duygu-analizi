@@ -1,0 +1,12 @@
+# Python ve ortam dosyaları
+__pycache__/
+*.py[cod]
+*.egg-info/
+.vscode/
+era_env
+
+# Veri setleri ve geçici eğitim kontrol noktaları
+data/
+models/checkpoints/
+*.tmp
+*.pth
