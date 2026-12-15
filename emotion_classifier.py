@@ -32,6 +32,7 @@ MULTI_SPACE_RE = re.compile(r"\s+")
 
 _CLASSIFIER_LOCK = threading.Lock()
 _DEFAULT_CLASSIFIER: TurkishEmotionClassifier | None = None
+
 # Duyguları anlamakta zorlanan kullanıcılar için her duygunun sosyal anlamını,
 # önerilen tepkiyi ve arayüz ton seviyesini eşleştiren rehber sözlüğü.
 SOCIAL_GUIDANCE_MAP: dict[str, dict[str, str]] = {
@@ -40,10 +41,15 @@ SOCIAL_GUIDANCE_MAP: dict[str, dict[str, str]] = {
         "suggested_response": "Enerjisine eşlik edebilir, 'Harika, senin adına sevindim' gibi olumlu bir yanıt verebilirsin.",
         "tone_level": "positive",
     },
-    "sevinç": {
-        "meaning": "Karşı taraf heyecanlı ve mutlu bir gelişme paylaşıyor.",
-        "suggested_response": "Tebrik edebilir veya konuyu devam ettirecek açık uçlu bir soru sorabilirsin.",
+    "minnet": {
+        "meaning": "Karşı taraf yapılan bir iyilik veya destek için teşekkür ve takdir duygusu taşıyor.",
+        "suggested_response": "'Rica ederim, yardımcı olabildiysem ne mutlu' diyerek samimi bir karşılık verebilirsin.",
         "tone_level": "positive",
+    },
+    "pişmanlık": {
+        "meaning": "Karşı taraf yaptığı bir davranıştan veya söylenmiş bir sözden dolayı üzgün ve telafi etmek istiyor.",
+        "suggested_response": "Konuyu uzatmadan 'Sorun değil, olabilir böyle şeyler' diyerek ortamı yumuşatabilirsin.",
+        "tone_level": "support_needed",
     },
     "üzüntü": {
         "meaning": "Karşı taraf kırılmış, hayal kırıklığına uğramış veya morali bozuk.",
@@ -55,19 +61,9 @@ SOCIAL_GUIDANCE_MAP: dict[str, dict[str, str]] = {
         "suggested_response": "Savunmaya geçmeden sakin kal, kısa ve net konuş. Tartışmayı uzatmamak en güvenlisidir.",
         "tone_level": "high_alert",
     },
-    "kızgınlık": {
-        "meaning": "Karşı taraf bir durumdan rahatsız ve tepkili.",
-        "suggested_response": "Ses tonunu veya mesaj dilini yumuşat, 'Ne demek istediğini anladım' diyerek tansiyonu düşür.",
-        "tone_level": "high_alert",
-    },
     "korku": {
         "meaning": "Karşı taraf endişeli, tedirgin veya güvende hissetmiyor.",
         "suggested_response": "Güven verici ve sakinleştirici bir dil kullan; belirsizlikleri netleştir.",
-        "tone_level": "support_needed",
-    },
-    "kaygı": {
-        "meaning": "Karşı taraf stresli ve olası olumsuz sonuçlardan endişe duyuyor.",
-        "suggested_response": "Adım adım ve net bilgi vererek rahatlamasına yardımcı olabilirsin.",
         "tone_level": "support_needed",
     },
     "şaşkınlık": {
@@ -75,8 +71,8 @@ SOCIAL_GUIDANCE_MAP: dict[str, dict[str, str]] = {
         "suggested_response": "Kısa bir açıklama ekleyerek konuyu netleştirmen faydalı olur.",
         "tone_level": "neutral",
     },
-    "iğrenme": {
-        "meaning": "Karşı taraf durumdan veya konudan ciddi şekilde hoşnutsuz.",
+    "tiksinme": {
+        "meaning": "Karşı taraf durumdan veya konudan ciddi şekilde hoşnutsuz ve tepkili.",
         "suggested_response": "Konuyu değiştirmek veya daha fazla üstelememek en doğru yaklaşım olur.",
         "tone_level": "caution",
     },
@@ -92,6 +88,7 @@ DEFAULT_GUIDANCE: dict[str, str] = {
     "suggested_response": "Sakin ve net bir dille karşılık verebilir, emin değilsen sorarak netleştirebilirsin.",
     "tone_level": "neutral",
 }
+
 
 class TurkishEmotionClassifier:
     """Eğitilmiş BERTurk modelini kullanarak Türkçe duygu sınıflandırması yapar."""
@@ -154,8 +151,9 @@ class TurkishEmotionClassifier:
         if text is None:
             return ""
         return MULTI_SPACE_RE.sub(" ", str(text)).strip()
-# Mevcut JSON yapısını bozmadan ikincil duygu farkını (ironi/karmaşıklık ihtimali)
-# hesaplar ve tespit edilen duyguya uygun sosyal iletişim önerisini sonuca ekler.
+
+    # Mevcut JSON yapısını bozmadan ikincil duygu farkını (ironi/karmaşıklık ihtimali)
+    # hesaplar ve tespit edilen duyguya uygun sosyal iletişim önerisini sonuca ekler.
     @staticmethod
     def _get_social_guidance(
         emotion: str,
@@ -244,7 +242,7 @@ class TurkishEmotionClassifier:
             "is_mixed_emotion": is_mixed_emotion,
             "social_guidance": social_guidance,
         }
-###
+
     def _predict_single_probs(self, text: str) -> tuple[torch.Tensor, int]:
         """
         Kısa veya uzun metni (512 token sınırını aşan durumlarda kayan pencere ile)
@@ -334,36 +332,15 @@ class TurkishEmotionClassifier:
                 "warning": "Boş veya geçersiz metin girildi.",
                 "all_scores": empty_scores,
                 "chunks_processed": 0,
+                "secondary_emotion": None,
+                "secondary_confidence": 0.0,
+                "is_mixed_emotion": False,
+                "social_guidance": DEFAULT_GUIDANCE.copy(),
             }
 
         probs, chunks_used = self._predict_single_probs(cleaned)
         # Tekli ve toplu analiz çıktılarının aynı standart sosyal rehberlik alanlarıyla dönmesini sağlar.
         return self._build_result_dict(cleaned, probs.tolist(), chunks_used)
-        best_idx = int(torch.argmax(probs).item())
-        predicted_emotion = self.id2label[best_idx]
-        confidence = round(float(probs_list[best_idx]), 4)
-        is_low_conf = confidence < self.low_confidence_threshold
-
-        all_scores = {
-            self.id2label[i]: round(float(probs_list[i]), 4)
-            for i in sorted(range(len(probs_list)), key=lambda idx: probs_list[idx], reverse=True)
-        }
-
-        return {
-            "text": cleaned,
-            "predicted_emotion": predicted_emotion,
-            "confidence": confidence,
-            "is_low_confidence": is_low_conf,
-            "low_confidence_threshold": self.low_confidence_threshold,
-            "warning": (
-                f"Düşük güven skoru ({confidence:.2%} < {self.low_confidence_threshold:.0%}): "
-                "cümle birden fazla duygu barındırıyor veya belirsiz olabilir."
-                if is_low_conf
-                else None
-            ),
-            "all_scores": all_scores,
-            "chunks_processed": chunks_used,
-        }
 
     def analyze_batch(self, texts: list[str], batch_size: int = 64) -> list[dict[str, Any]]:
         """Çoklu metin listesi üzerinde hızlı toplu çıkarım yapar."""
@@ -396,31 +373,6 @@ class TurkishEmotionClassifier:
             for text_item, probs in zip(batch, probs_batch):
                 # Tekli ve toplu analiz çıktılarının aynı standart sosyal rehberlik alanlarıyla dönmesini sağlar.
                 results.append(self._build_result_dict(text_item, probs.tolist(), 1))
-                return results
-                best_idx = int(torch.argmax(probs).item())
-                pred = self.id2label[best_idx]
-                conf = round(float(probs_list[best_idx]), 4)
-                is_low_conf = conf < self.low_confidence_threshold
-                all_scores = {
-                    self.id2label[i]: round(float(probs_list[i]), 4)
-                    for i in sorted(range(len(probs_list)), key=lambda idx: probs_list[idx], reverse=True)
-                }
-                results.append(
-                    {
-                        "text": text_item,
-                        "predicted_emotion": pred,
-                        "confidence": conf,
-                        "is_low_confidence": is_low_conf,
-                        "low_confidence_threshold": self.low_confidence_threshold,
-                        "warning": (
-                            f"Düşük güven skoru ({conf:.2%} < {self.low_confidence_threshold:.0%})."
-                            if is_low_conf
-                            else None
-                        ),
-                        "all_scores": all_scores,
-                        "chunks_processed": 1,
-                    }
-                )
         return results
 
 
@@ -450,18 +402,24 @@ def analyze_emotion(
     ERAsist uygulamasının doğrudan çağırabileceği ana duygu analizi fonksiyonu.
 
     Döndürülen sözlük anahtarları:
-        - predicted_emotion (str)
-        - confidence (float)
-        - all_scores (dict[str, float])
-        - is_low_confidence (bool)
-        - warning (str | None)
-        - chunks_processed (int)
+    - predicted_emotion (str)
+    - confidence (float)
+    - all_scores (dict[str, float])
+    - is_low_confidence (bool)
+    - warning (str | None)
+    - chunks_processed (int)
+    - secondary_emotion (str | None)
+    - secondary_confidence (float)
+    - is_mixed_emotion (bool)
+    - social_guidance (dict[str, str])
     """
     clf = get_classifier(
         model_dir=model_dir,
         low_confidence_threshold=low_confidence_threshold,
     )
     return clf.analyze(text)
+
+
 # Kullanıcının göndereceği taslak mesajı önceden analiz ederek istemeden sert/kızgın
 # anlaşılabilecek ifadeler için önleyici ton kontrolü ve yumuşatma önerisi sunar.
 def check_outgoing_tone(
@@ -474,7 +432,7 @@ def check_outgoing_tone(
     """
     analysis = analyze_emotion(draft_text, model_dir=model_dir)
     emotion_lower = analysis["predicted_emotion"].strip().lower()
-    risky_tones = {"öfke", "kızgınlık", "iğrenme"}
+    risky_tones = {"öfke", "tiksinme"}
 
     is_harsh = emotion_lower in risky_tones and analysis["confidence"] >= 0.50
     return {
@@ -489,6 +447,8 @@ def check_outgoing_tone(
             else "Mesajının tonu gayet anlaşılır ve uygun görünüyor."
         ),
     }
+
+
 if __name__ == "__main__":
     ornek = "Bugün kendimi çok mutlu hissediyorum."
     print(json.dumps(analyze_emotion(ornek), ensure_ascii=False, indent=2))
